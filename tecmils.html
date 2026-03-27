@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEC MILS — Tecnologia & Soluções</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #00b4c8;
+    --teal-dark: #007a8a;
+    --teal-glow: rgba(0,180,200,0.18);
+    --navy: #071a2e;
+    --navy2: #0b2540;
+    --white: #f4fafc;
+    --muted: #8baabf;
+    --accent: #00e5ff;
+    --gold: #ffd166;
+    --card-bg: rgba(11,37,64,0.82);
+    --radius: 18px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* === CUSTOM CURSOR === */
+  #cursor {
+    width: 14px; height: 14px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transition: transform 0.15s ease, opacity 0.2s;
+    mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    width: 38px; height: 38px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transition: transform 0.35s cubic-bezier(.22,.68,0,1.2), opacity 0.3s;
+    opacity: 0.5;
+  }
+
+  /* === BACKGROUND CANVAS === */
+  #bg-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  /* === NAV === */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 5vw;
+    backdrop-filter: blur(18px);
+    background: rgba(7,26,46,0.72);
+    border-bottom: 1px solid rgba(0,180,200,0.12);
+    transition: padding 0.3s;
+  }
+  nav.scrolled { padding: 0.7rem 5vw; }
+
+  .logo {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.5rem;
+    letter-spacing: 0.04em;
+    text-decoration: none; color: var(--white);
+  }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--teal), var(--accent));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    box-shadow: 0 0 20px var(--teal-glow);
+  }
+  .logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex; gap: 2.2rem; list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none; font-size: 0.92rem; font-weight: 500;
+    letter-spacing: 0.03em;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -3px; left: 0;
+    width: 0; height: 1.5px;
+    background: var(--accent);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
+    background: linear-gradient(135deg, var(--teal), var(--accent));
+    color: var(--navy) !important;
+    font-weight: 700 !important;
+    padding: 0.5rem 1.3rem;
+    border-radius: 100px;
+    transition: box-shadow 0.3s, transform 0.2s !important;
+  }
+  .nav-cta:hover { box-shadow: 0 0 22px var(--teal-glow); transform: translateY(-1px) !important; }
+  .nav-cta::after { display: none !important; }
+
+  /* === HERO === */
+  .hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 10rem 5vw 6rem;
+    overflow: hidden;
+  }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(0,180,200,0.12);
+    border: 1px solid rgba(0,180,200,0.3);
+    border-radius: 100px;
+    padding: 0.35rem 1rem;
+    font-size: 0.8rem; font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 1.8rem;
+    animation: fadeUp 0.7s ease both;
+  }
+  .hero-tag::before {
+    content: ''; width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 9vw, 7.5rem);
+    font-weight: 800; line-height: 0.95;
+    letter-spacing: -0.03em;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--teal), var(--accent), #60efff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    max-width: 540px;
+    margin: 1.6rem auto 0;
+    color: var(--muted);
+    font-size: 1.08rem; line-height: 1.7;
+    font-weight: 300;
+    animation: fadeUp 0.8s 0.22s ease both;
+  }
+
+  .hero-btns {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 2.5rem;
+    animation: fadeUp 0.8s 0.33s ease both;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: linear-gradient(135deg, #00c8b4, var(--accent));
+    color: var(--navy);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 1rem;
+    padding: 0.9rem 2rem;
+    border-radius: 100px;
+    text-decoration: none;
+    box-shadow: 0 4px 30px rgba(0,229,255,0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: none; cursor: none;
+  }
+  .btn-primary:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 8px 40px rgba(0,229,255,0.45);
+  }
+
+  .btn-outline {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    border: 1.5px solid rgba(0,180,200,0.4);
+    color: var(--accent);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600; font-size: 1rem;
+    padding: 0.9rem 2rem;
+    border-radius: 100px;
+    text-decoration: none;
+    backdrop-filter: blur(10px);
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    cursor: none;
+  }
+  .btn-outline:hover {
+    background: var(--teal-glow);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .hero-float {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+  .hero-float-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,180,200,0.2), transparent 70%);
+    top: -200px; left: -150px;
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+  .hero-float-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,229,255,0.15), transparent 70%);
+    bottom: -100px; right: -100px;
+    animation: drift 15s ease-in-out infinite alternate-reverse;
+  }
+
+  @keyframes drift {
+    from { transform: translate(0,0); }
+    to { transform: translate(40px, 30px); }
+  }
+
+  /* === STATS === */
+  .stats {
+    position: relative; z-index: 1;
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 0;
+    margin: 0 5vw;
+    background: var(--card-bg);
+    border: 1px solid rgba(0,180,200,0.15);
+    border-radius: var(--radius);
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+    animation: fadeUp 0.8s 0.5s ease both;
+  }
+  .stat-item {
+    flex: 1; min-width: 180px;
+    padding: 2rem 2rem;
+    text-align: center;
+    border-right: 1px solid rgba(0,180,200,0.1);
+    transition: background 0.3s;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-item:hover { background: rgba(0,180,200,0.06); }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem; font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.82rem; color: var(--muted);
+    margin-top: 0.4rem; letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* === SECTIONS === */
+  section { position: relative; z-index: 1; }
+
+  .section-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 7rem 5vw;
+  }
+
+  .section-tag {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 0.78rem; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    margin-bottom: 0.9rem;
+  }
+  .section-tag::before {
+    content: '//  ';
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1; letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+  .section-title em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--teal), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .section-desc {
+    color: var(--muted);
+    font-size: 1rem; line-height: 1.7;
+    max-width: 520px;
+    font-weight: 300;
+  }
+
+  /* === PRODUCTS GRID === */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+
+  .product-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(0,180,200,0.12);
+    border-radius: var(--radius);
+    padding: 2rem;
+    backdrop-filter: blur(20px);
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    position: relative; overflow: hidden;
+    cursor: none;
+  }
+  .product-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--teal), var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .product-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(0,180,200,0.35);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(0,180,200,0.1);
+  }
+  .product-card:hover::before { opacity: 1; }
+
+  .product-card.featured {
+    grid-column: span 2;
+    background: linear-gradient(135deg, rgba(0,180,200,0.12), rgba(0,229,255,0.05));
+    border-color: rgba(0,180,200,0.3);
+  }
+
+  .product-icon {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, var(--teal-dark), var(--teal));
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1.3rem;
+    box-shadow: 0 4px 20px rgba(0,180,200,0.25);
+  }
+
+  .product-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem; font-weight: 700;
+    margin-bottom: 0.6rem;
+    line-height: 1.2;
+  }
+  .product-card p {
+    color: var(--muted); font-size: 0.88rem; line-height: 1.6; font-weight: 300;
+  }
+
+  .product-price {
+    display: inline-flex; align-items: baseline; gap: 0.3rem;
+    margin-top: 1.4rem;
+    padding: 0.5rem 1rem;
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 100px;
+  }
+  .price-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem; font-weight: 800;
+    color: var(--accent);
+  }
+  .price-unit {
+    font-size: 0.75rem; color: var(--muted);
+    font-weight: 400;
+  }
+
+  .product-features {
+    list-style: none;
+    margin-top: 1.2rem;
+    display: flex; flex-direction: column; gap: 0.45rem;
+  }
+  .product-features li {
+    font-size: 0.85rem; color: var(--muted);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .product-features li::before {
+    content: '✓';
+    color: var(--accent);
+    font-size: 0.75rem; font-weight: 700;
+    width: 18px; height: 18px;
+    background: rgba(0,229,255,0.1);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .product-wa-btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    margin-top: 1.5rem;
+    background: #25D366;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 0.88rem;
+    padding: 0.65rem 1.3rem;
+    border-radius: 100px;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: none;
+  }
+  .product-wa-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+  }
+
+  /* === SERVICES === */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.2rem;
+    margin-top: 3rem;
+  }
+  .service-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(0,180,200,0.1);
+    border-radius: var(--radius);
+    padding: 1.8rem;
+    backdrop-filter: blur(20px);
+    transition: transform 0.3s, border-color 0.3s;
+    cursor: none;
+  }
+  .service-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(0,180,200,0.3);
+  }
+  .service-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem; font-weight: 800;
+    color: rgba(0,180,200,0.15);
+    line-height: 1; margin-bottom: 0.8rem;
+  }
+  .service-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .service-card p {
+    color: var(--muted); font-size: 0.84rem; line-height: 1.6; font-weight: 300;
+  }
+
+  /* === CTA SECTION === */
+  .cta-section {
+    background: linear-gradient(135deg, rgba(0,180,200,0.12), rgba(7,26,46,0.6));
+    border-top: 1px solid rgba(0,180,200,0.12);
+    border-bottom: 1px solid rgba(0,180,200,0.12);
+  }
+  .cta-inner {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 7rem 5vw;
+    text-align: center;
+  }
+  .cta-inner h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800; line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.2rem;
+  }
+  .cta-inner h2 em {
+    font-style: normal;
+    background: linear-gradient(90deg, #25D366, #00e87a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .cta-inner p {
+    color: var(--muted); font-size: 1.05rem; line-height: 1.7;
+    font-weight: 300; margin-bottom: 2.5rem;
+  }
+
+  .wa-big-btn {
+    display: inline-flex; align-items: center; gap: 0.8rem;
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.15rem;
+    padding: 1.1rem 2.5rem;
+    border-radius: 100px;
+    text-decoration: none;
+    box-shadow: 0 6px 40px rgba(37,211,102,0.4);
+    transition: transform 0.25s, box-shadow 0.25s;
+    letter-spacing: 0.02em;
+    cursor: none;
+  }
+  .wa-big-btn:hover {
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: 0 12px 60px rgba(37,211,102,0.55);
+  }
+  .wa-big-btn svg {
+    width: 26px; height: 26px;
+  }
+
+  .wa-numbers {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem;
+    margin-top: 2rem;
+  }
+  .wa-number-chip {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(37,211,102,0.1);
+    border: 1px solid rgba(37,211,102,0.25);
+    border-radius: 100px;
+    padding: 0.5rem 1.2rem;
+    font-size: 0.9rem; font-weight: 500;
+    color: #4dfa8c;
+    text-decoration: none;
+    transition: background 0.2s;
+    cursor: none;
+  }
+  .wa-number-chip:hover { background: rgba(37,211,102,0.2); }
+
+  /* === FLOATING WA BUTTON === */
+  .floating-wa {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    z-index: 200;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .floating-wa-label {
+    background: var(--navy2);
+    border: 1px solid rgba(37,211,102,0.3);
+    color: #4dfa8c;
+    font-size: 0.82rem; font-weight: 600;
+    padding: 0.4rem 0.9rem;
+    border-radius: 100px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(10px);
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+  }
+  .floating-wa:hover .floating-wa-label {
+    opacity: 1; transform: translateX(0);
+  }
+  .floating-wa-btn {
+    width: 58px; height: 58px;
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 24px rgba(37,211,102,0.5);
+    text-decoration: none;
+    animation: float 3s ease-in-out infinite;
+    transition: transform 0.2s;
+    cursor: none;
+  }
+  .floating-wa-btn:hover { transform: scale(1.1); }
+  .floating-wa-btn svg { width: 30px; height: 30px; }
+
+  @keyframes float {
+    0%, 100% { box-shadow: 0 4px 24px rgba(37,211,102,0.5); }
+    50% { box-shadow: 0 8px 40px rgba(37,211,102,0.7); }
+  }
+
+  /* === FOOTER === */
+  footer {
+    position: relative; z-index: 1;
+    background: rgba(7,26,46,0.9);
+    border-top: 1px solid rgba(0,180,200,0.1);
+    padding: 3rem 5vw 2rem;
+    text-align: center;
+  }
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem; font-weight: 800;
+    color: var(--white); letter-spacing: 0.05em;
+    display: block; margin-bottom: 0.6rem;
+  }
+  .footer-logo span { color: var(--accent); }
+  footer p {
+    color: var(--muted); font-size: 0.84rem; font-weight: 300;
+    line-height: 1.7;
+  }
+  .footer-links {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 2rem;
+    list-style: none;
+    margin: 1.5rem 0;
+  }
+  .footer-links a {
+    color: var(--muted); text-decoration: none; font-size: 0.88rem;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--accent); }
+  .footer-divider {
+    border: none;
+    border-top: 1px solid rgba(0,180,200,0.08);
+    margin: 1.5rem 0;
+  }
+
+  /* === ANIMATIONS === */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* === DIVIDER === */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,180,200,0.2), transparent);
+    margin: 0 5vw;
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .product-card.featured { grid-column: span 1; }
+    .stats { margin: 0 1rem; }
+    .hero h1 { font-size: 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Background Canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- Floating WhatsApp -->
+<div class="floating-wa">
+  <span class="floating-wa-label">Fale connosco!</span>
+  <a href="https://wa.me/244941439861" target="_blank" class="floating-wa-btn" aria-label="WhatsApp">
+    <svg viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="logo">
+    <div class="logo-icon">⚡</div>
+    TEC <span>MILS</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#produtos">Produtos</a></li>
+    <li><a href="#servicos">Serviços</a></li>
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="https://wa.me/244941439861" target="_blank" class="nav-cta">💬 WhatsApp</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-float hero-float-1"></div>
+  <div class="hero-float hero-float-2"></div>
+
+  <div class="hero-tag">Angola · Tecnologia de Ponta</div>
+
+  <h1>
+    Soluções<br>
+    <em>Tecnológicas</em><br>
+    ao seu alcance
+  </h1>
+
+  <p class="hero-sub">
+    Software de faturação, sistemas de segurança, impressoras térmicas e muito mais. Tudo o que a sua empresa precisa, numa só paragem.
+  </p>
+
+  <div class="hero-btns">
+    <a href="https://wa.me/244941439861?text=Olá%20TEC%20MILS!%20Gostaria%20de%20saber%20mais%20sobre%20os%20vossos%20produtos." target="_blank" class="btn-primary">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Falar no WhatsApp
+    </a>
+    <a href="#produtos" class="btn-outline">Ver Produtos →</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats reveal">
+  <div class="stat-item">
+    <div class="stat-num">100%</div>
+    <div class="stat-label">Produtos Genuínos</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">24/7</div>
+    <div class="stat-label">Suporte WhatsApp</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">8+</div>
+    <div class="stat-label">Produtos Disponíveis</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">+244</div>
+    <div class="stat-label">Contacto Angola</div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section id="produtos">
+  <div class="section-inner">
+    <span class="section-tag reveal">Catálogo</span>
+    <h2 class="section-title reveal">Os nossos <em>produtos</em></h2>
+    <p class="section-desc reveal">Da impressora ao sistema completo de faturação, temos tudo para modernizar o seu negócio.</p>
+
+    <div class="products-grid">
+
+      <!-- SUPER KIT FEATURED -->
+      <div class="product-card featured reveal">
+        <div class="product-icon">🖥️</div>
+        <h3>Super Kit Software de Faturação + Computador</h3>
+        <p>Solução completa e pronta a trabalhar. Ideal para lojas, restaurantes, farmácias, supermercados e armazéns.</p>
+        <ul class="product-features">
+          <li>Computador HP incluído</li>
+          <li>Gaveta de dinheiro</li>
+          <li>Impressora térmica</li>
+          <li>Software XD Retail de faturação</li>
+        </ul>
+        <div class="product-price">
+          <span class="price-num">485.999</span>
+          <span class="price-unit">KZ</span>
+        </div>
+        <br>
+        <a href="https://wa.me/244941439861?text=Olá!%20Tenho%20interesse%20no%20Super%20Kit%20Software%20de%20Faturação.%20Podem%20dar%20mais%20detalhes?" target="_blank" class="product-wa-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Encomendar
+        </a>
+      </div>
+
+      <!-- IMPRESSORA -->
+      <div class="product-card reveal">
+        <div class="product-icon">🖨️</div>
+        <h3>Impressora Térmica Xprinter</h3>
+        <p>Impressora de recibos de alta velocidade, ideal para pontos de venda e faturação.</p>
+        <div class="product-price">
+          <span class="price-num">69 Mil</span>
+          <span class="price-unit">KZ</span>
+        </div>
+        <a href="https://wa.me/244941439861?text=Olá!%20Quero%20saber%20mais%20sobre%20a%20Impressora%20Xprinter." target="_blank" class="product-wa-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Encomendar
+        </a>
+      </div>
+
+      <!-- GAVETA -->
+      <div class="product-card reveal">
+        <div class="product-icon">💰</div>
+        <h3>Gaveta de Dinheiro</h3>
+        <p>Gaveta de caixa metálica resistente, com divisórias para notas e moedas. Perfeita para PDV.</p>
+        <div class="product-price">
+          <span class="price-num">65 Mil</span>
+          <span class="price-unit">KZ</span>
+        </div>
+        <a href="https://wa.me/244941439861?text=Olá!%20Tenho%20interesse%20na%20Gaveta%20de%20Dinheiro." target="_blank" class="product-wa-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Encomendar
+        </a>
+      </div>
+
+      <!-- CAMERA WIFI -->
+      <div class="product-card reveal">
+        <div class="product-icon">📷</div>
+        <h3>Câmera Wi-Fi Jortan + Montagem</h3>
+        <p>Câmera de vigilância para uso interior, com suporte a cartão SD. Inclui instalação profissional.</p>
+        <ul class="product-features">
+          <li>Uso Interior</li>
+          <li>Cartão USD</li>
+          <li>Montagem incluída</li>
+        </ul>
+        <div class="product-price">
+          <span class="price-num">25.000</span>
+          <span class="price-unit">Kzs</span>
+        </div>
+        <a href="https://wa.me/244972582262?text=Olá!%20Quero%20saber%20mais%20sobre%20a%20Câmera%20Wi-Fi%20Jortan." target="_blank" class="product-wa-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Encomendar
+        </a>
+      </div>
+
+      <!-- KIT 4 CAMERAS -->
+      <div class="product-card reveal">
+        <div class="product-icon">🔒</div>
+        <h3>Kit Completo 4 Câmeras + Montagem</h3>
+        <p>Sistema de vigilância completo com DVR e disco rígido. Proteção total para o seu negócio.</p>
+        <ul class="product-features">
+          <li>4 Câmeras exteriores</li>
+          <li>DVR 4 canais</li>
+          <li>HD 500 GB</li>
+          <li>Conectores e cabos</li>
+        </ul>
+        <div class="product-price">
+          <span class="price-num">195.000</span>
+          <span class="price-unit">Kzs</span>
+        </div>
+        <a href="https://wa.me/244972582262?text=Olá!%20Tenho%20interesse%20no%20Kit%20Completo%204%20Câmeras." target="_blank" class="product-wa-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Encomendar
+        </a>
+      </div>
+
+      <!-- PONTO BIOMETRICO TOMATE -->
+      <div class="product-card reveal">
+        <div class="product-icon">👆</div>
+        <h3>Ponto Biométrico Tomate + Montagem</h3>
+        <p>Controlo de presença por impressão digital. Integração com Excel e formação incluída.</p>
+        <ul class="product-features">
+          <li>Exportação para Excel</li>
+          <li>Formação incluída</li>
+        </ul>
+        <div class="product-price">
+          <span class="price-num">95.000</span>
+          <span class="price-unit">Kzs</span>
+        </div>
+        <a href="https://wa.me/244972582262?text=Olá!%20Quero%20saber%20mais%20sobre%20o%20Ponto%20Biométrico%20Tomate." target="_blank" class="product-wa-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Encomendar
+        </a>
+      </div>
+
+      <!-- PONTO BIOMETRICO HIKVISION -->
+      <div class="product-card reveal">
+        <div class="product-icon">🏢</div>
+        <h3>Ponto Biométrico Hikvision + Montagem</h3>
+        <p>Solução empresarial de alto desempenho para controlo de acesso e presença de grande escala.</p>
+        <ul class="product-features">
+          <li>Software Hikvision</li>
+          <li>Formação intensiva</li>
+          <li>Mais de 600 utilizadores</li>
+        </ul>
+        <div class="product-price">
+          <span class="price-num">150.000</span>
+          <span class="price-unit">Kzs</span>
+        </div>
+        <a href="https://wa.me/244972582262?text=Olá!%20Tenho%20interesse%20no%20Ponto%20Biométrico%20Hikvision." target="_blank" class="product-wa-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Encomendar
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SERVICES -->
+<section id="servicos">
+  <div class="section-inner">
+    <span class="section-tag reveal">Serviços</span>
+    <h2 class="section-title reveal">O que <em>fazemos</em> por si</h2>
+    <p class="section-desc reveal">Além dos produtos, oferecemos serviços técnicos profissionais para manter o seu negócio sempre a funcionar.</p>
+
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-num">01</div>
+        <h3>Diagnóstico</h3>
+        <p>Avaliação completa do estado do seu equipamento informático com relatório detalhado.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-num">02</div>
+        <h3>Manutenção Preventiva</h3>
+        <p>Limpeza e revisão periódica para garantir a longevidade e desempenho óptimo dos seus equipamentos.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-num">03</div>
+        <h3>Testes de Funcionamento</h3>
+        <p>Verificação exaustiva de todos os componentes antes de devolver o equipamento ao cliente.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-num">04</div>
+        <h3>Entrega e Orientação</h3>
+        <p>Entregamos o equipamento em casa ou escritório e orientamos sobre o melhor uso.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem; padding:1.5rem 2rem; background:rgba(0,180,200,0.07); border:1px solid rgba(0,180,200,0.15); border-radius: var(--radius); display:inline-block;">
+      <span style="font-size:0.78rem; color:var(--accent); font-weight:700; letter-spacing:0.1em; text-transform:uppercase;">Sujeito a orçamento</span>
+      <p style="margin-top:0.3rem; color:var(--muted); font-size:0.88rem;">Contacte-nos para obter um orçamento personalizado para o seu equipamento.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="sobre">
+  <div class="section-inner" style="display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:center;">
+    <div>
+      <span class="section-tag reveal">Sobre nós</span>
+      <h2 class="section-title reveal">Tecnologia ao <em>seu</em> serviço em Angola</h2>
+      <p class="section-desc reveal" style="max-width:100%;">
+        A TEC MILS é uma empresa angolana especializada em soluções tecnológicas para negócios. Fornecemos produtos 100% genuínos, desde software de faturação até sistemas de segurança, sempre com suporte técnico dedicado.
+      </p>
+      <p class="section-desc reveal" style="max-width:100%; margin-top:1rem;">
+        A nossa missão é democratizar o acesso à tecnologia de ponta para empresas de todos os tamanhos em Angola, com preços competitivos e assistência pós-venda de qualidade.
+      </p>
+      <a href="https://wa.me/244941439861?text=Olá%20TEC%20MILS!%20Gostaria%20de%20mais%20informações." target="_blank" class="btn-primary" style="margin-top:2rem; display:inline-flex;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Falar connosco
+      </a>
+    </div>
+    <div class="reveal" style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+      <div style="background:var(--card-bg); border:1px solid rgba(0,180,200,0.12); border-radius:var(--radius); padding:1.5rem; text-align:center;">
+        <div style="font-size:2rem; margin-bottom:0.5rem;">🇦🇴</div>
+        <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:0.95rem;">Angola</div>
+        <div style="color:var(--muted); font-size:0.8rem; margin-top:0.2rem;">Baseados em Luanda</div>
+      </div>
+      <div style="background:var(--card-bg); border:1px solid rgba(0,180,200,0.12); border-radius:var(--radius); padding:1.5rem; text-align:center;">
+        <div style="font-size:2rem; margin-bottom:0.5rem;">✅</div>
+        <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:0.95rem;">Genuíno</div>
+        <div style="color:var(--muted); font-size:0.8rem; margin-top:0.2rem;">100% original</div>
+      </div>
+      <div style="background:var(--card-bg); border:1px solid rgba(0,180,200,0.12); border-radius:var(--radius); padding:1.5rem; text-align:center;">
+        <div style="font-size:2rem; margin-bottom:0.5rem;">🛠️</div>
+        <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:0.95rem;">Suporte</div>
+        <div style="color:var(--muted); font-size:0.8rem; margin-top:0.2rem;">Pós-venda dedicado</div>
+      </div>
+      <div style="background:var(--card-bg); border:1px solid rgba(0,180,200,0.12); border-radius:var(--radius); padding:1.5rem; text-align:center;">
+        <div style="font-size:2rem; margin-bottom:0.5rem;">🚀</div>
+        <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:0.95rem;">Instalação</div>
+        <div style="color:var(--muted); font-size:0.8rem; margin-top:0.2rem;">Rápida e profissional</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <span class="section-tag" style="display:block; margin-bottom:1rem;">Contacto</span>
+    <h2>Pronto para <em>começar</em>?<br>Fale connosco agora!</h2>
+    <p>A única forma de nos contactar é via WhatsApp — resposta rápida, atendimento personalizado. Toque no botão e receba o seu orçamento em minutos.</p>
+
+    <a href="https://wa.me/244941439861?text=Olá%20TEC%20MILS!%20Gostaria%20de%20fazer%20uma%20encomenda." target="_blank" class="wa-big-btn">
+      <svg viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Falar no WhatsApp Agora
+    </a>
+
+    <div class="wa-numbers">
+      <a href="https://wa.me/244941439861" target="_blank" class="wa-number-chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        +244 941 439 861
+      </a>
+      <a href="https://wa.me/244972582262" target="_blank" class="wa-number-chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        +244 972 582 262
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">TEC <span>MILS</span></a>
+  <p>Tecnologia & Soluções · Angola</p>
+  <ul class="footer-links">
+    <li><a href="#produtos">Produtos</a></li>
+    <li><a href="#servicos">Serviços</a></li>
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="https://wa.me/244941439861" target="_blank">WhatsApp</a></li>
+  </ul>
+  <hr class="footer-divider">
+  <p style="font-size:0.78rem;">© 2025 TEC MILS · Todos os direitos reservados · comecia@tecmils.ao</p>
+</footer>
+
+<script>
+// === CURSOR ===
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.transform = `translate(${mx - 7}px, ${my - 7}px)`;
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  cursorRing.style.transform = `translate(${rx - 19}px, ${ry - 19}px)`;
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform += ' scale(1.8)';
+    cursorRing.style.transform += ' scale(1.4)';
+    cursorRing.style.opacity = '0.9';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursorRing.style.opacity = '0.5';
+  });
+});
+
+// === BACKGROUND CANVAS ===
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.r = Math.random() * 1.5 + 0.3;
+    this.vx = (Math.random() - 0.5) * 0.3;
+    this.vy = (Math.random() - 0.5) * 0.3;
+    this.a = Math.random() * 0.6 + 0.2;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0,229,255,${this.a})`;
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < 120; i++) particles.push(new Particle());
+
+function drawLines() {
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const d = Math.sqrt(dx*dx + dy*dy);
+      if (d < 100) {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(0,180,200,${0.08 * (1 - d/100)})`;
+        ctx.lineWidth = 0.5;
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function animateCanvas() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => { p.update(); p.draw(); });
+  drawLines();
+  requestAnimationFrame(animateCanvas);
+}
+animateCanvas();
+
+// === NAV SCROLL ===
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// === REVEAL ON SCROLL ===
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+    }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
